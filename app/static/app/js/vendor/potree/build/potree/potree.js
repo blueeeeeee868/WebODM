@@ -53992,31 +53992,48 @@
 
 			{ // Event Listeners
 				let drag = (e) => {
+					let i = this.spheres.indexOf(e.drag.object);
+					if (i === -1) return;
+
+					if (this.snapToPointCloud === false) {
+						const camera = e.viewer.scene.getActiveCamera();
+						const domElement = e.viewer.renderer.domElement;
+						const ray = Utils.mouseToRay(
+							e.drag.end,
+							camera,
+							domElement.clientWidth,
+							domElement.clientHeight
+						);
+						const plane = new Plane().setFromNormalAndCoplanarPoint(
+							camera.getWorldDirection(new Vector3()),
+							this.points[i].position
+						);
+						const location = ray.intersectPlane(plane, new Vector3());
+						if (location) this.setPosition(i, location);
+						return;
+					}
+
 					let I = Utils.getMousePointCloudIntersection(
-						e.drag.end, 
-						e.viewer.scene.getActiveCamera(), 
-						e.viewer, 
+						e.drag.end,
+						e.viewer.scene.getActiveCamera(),
+						e.viewer,
 						e.viewer.scene.pointclouds,
-						{pickClipped: true});
+						{pickClipped: true}
+					);
 
 					if (I) {
-						let i = this.spheres.indexOf(e.drag.object);
-						if (i !== -1) {
-							let point = this.points[i];
-							
-							// loop through current keys and cleanup ones that will be orphaned
-							for (let key of Object.keys(point)) {
-								if (!I.point[key]) {
-									delete point[key];
-								}
-							}
+						let point = this.points[i];
 
-							for (let key of Object.keys(I.point).filter(e => e !== 'position')) {
-								point[key] = I.point[key];
-							}
-
-							this.setPosition(i, I.location);
+						// loop through current keys and cleanup ones that will be orphaned
+						for (let key of Object.keys(point)) {
+							if (!I.point[key]) delete point[key];
 						}
+
+						for (let key of Object.keys(I.point).filter(e => e !== 'position')) {
+							point[key] = I.point[key];
+						}
+
+						this.setPosition(i, I.location);
 					}
 				};
 
