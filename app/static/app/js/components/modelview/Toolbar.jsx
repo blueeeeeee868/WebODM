@@ -25,7 +25,8 @@ class Toolbar extends React.Component{
     super(props);
 
     this.state = {
-      open: null
+      open: null,
+      snapToPointCloud: true
     };
   }
 
@@ -97,6 +98,10 @@ class Toolbar extends React.Component{
   measure = (args, kind) => {
     this.inserting = this.props.viewer.measuringTool.startInsertion(args);
     if (kind) this.inserting.kind = kind;
+    this.inserting.snapToPointCloud = this.state.snapToPointCloud;
+    if (!this.state.snapToPointCloud) {
+      this.inserting.setPosition(0, this.props.viewer.scene.view.getPivot());
+    }
     this.props.onInsert(this.inserting);
   }
 
@@ -204,7 +209,12 @@ class Toolbar extends React.Component{
               viewer.profileWindow.show();
               viewer.profileWindowController.setProfile(this.inserting);
               this.props.onInsert(this.inserting);
-            } }
+            } },
+          { separator: true },
+          { icon: "fa fa-magnet",
+            title: this.state.snapToPointCloud ? _("Snapping enabled") : _("Snapping disabled"),
+            active: this.state.snapToPointCloud,
+            onClick: () => this.setState(state => ({snapToPointCloud: !state.snapToPointCloud})) }
         ]
       },
       {
